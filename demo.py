@@ -1,13 +1,13 @@
 ##
-# `d.awk` Demonstration
+# `hashd.awk` Demonstration
 # =====================
 #
-# ![toc]
+# <!-- #toc -->
 #
 # This file demonstrates how to comment your code with
 # the `d.awk` script. It also serves as a functional test.
 #
-# The Table of Contents above was inserted with `\![toc]`:
+# The Table of Contents above was inserted with `<!-- #toc -->`.
 #
 # Comments in your code that are to be included in the output must start with
 # the sequence ` ##`.
@@ -344,7 +344,7 @@
 # Extensions
 # ----------
 #
-# The special tag `\![toc]` can be used to insert a table of contents in the document.
+# The special tag `<!-- #toc -->` can be used to insert a table of contents in the document.
 # Leave a blank line below it to ensure the paragraphs are formatted correctly.
 #
 # [MultiMarkdown][]-style footnotes are supported:
