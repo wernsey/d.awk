@@ -476,8 +476,24 @@ function filter(st,       res,tmp, linkdesc, url, delim, edelim, name, def, plan
     Prev = st;
     return res;
 }
-function scrub(st,    mp, ms, me, r, p, tg, a, tok) {
-    gsub(/<!--.*-->/,"",st);
+function strip_comments(st,          s,t,e,a,o) {
+    while(match(st, /<!--/)) {
+        s = RSTART;
+        o = o substr(st, 1, s-1);
+        t = substr(st, s);   
+        e = match(t, /-->/);
+        if(!e) break;
+        a = trim(substr(st, s+4, e - 5));
+        if(match(a, /^#toc/))
+            o = o "<!--" a "-->" 
+        st = substr(st, e + s + 2);
+    }
+    return trim(o st);
+}
+function scrub(st,             mp, ms, me, r, p, tg, a, tok) {
+    #gsub(/<!--.*-->/,"",st);
+    st = strip_comments(st);
+
     sub(/  $/,"<br>\n",st);
     gsub(/(  |[[:space:]]+\\)\n/,"<br>\n",st);
     gsub(/(  |[[:space:]]+\\)$/,"<br>\n",st);
@@ -627,6 +643,8 @@ function scrub(st,    mp, ms, me, r, p, tg, a, tok) {
             } else if(match(tg, "^[[:graph:]]+@[[:graph:]]+$")) {
                 if(!a) a = tg;
                 r = r "<a class=\"normal\" href=\"" obfuscate("mailto:" tg) "\">" obfuscate(a) "</a>";
+            } else if(match(tg, /!--.*--/)) {
+                r = r "<!--" trim(substr(tg, 4, RLENGTH-5)) "-->";
             } else {
                 r = r "&lt;";
                 continue;
@@ -797,31 +815,27 @@ function end_dl(buffer,     n,i,dd,res) {
     if(dd) res = res tag("dd", tag("p", scrub(dd)));
     return tag("dl", res);
 }
-function make_toc(st,              r,p,dis,t,n,tocBody) {
+function make_toc(st,              r,p,t,n,s,l,e,tocBody) {
     if(!ToC) return st;
     for(;ToCLevel > 1;ToCLevel--)
         ToC = ToC "</ul>";
 
     tocBody = "<ul class=\"toc toc-1\">" ToC "</ul>\n";
 
-    p = match(st, /!\[toc[-+]?\]/);
+    p = match(st, /<!--[[:space:]]*#toc/);
     while(p) {
-        if(substr(st,RSTART-1,1) == "\\") {
-            r = r substr(st,1,RSTART-2) substr(st,RSTART,RLENGTH);
-            st = substr(st,RSTART+RLENGTH);
-            p = match(st, /!\[toc[-+]?\]/);
-            continue;
-        }
-
         ++n;
-        dis = index(substr(st,RSTART,RLENGTH),"+");
-        t = "<details id=\"table-of-contents\" class=\"no-print\">\n<summary id=\"toc-button-" n "\" class=\"toc-button\">Contents</summary>\n" \
+        s = RSTART; l = RLENGTH;
+        t = substr(st, s + l);
+        e = match(t, /-->/);
+        if(!e) break;
+        p = substr(st, s + l, 1);
+        t = "<details id=\"table-of-contents\"" (p=="+"?" open":"") " class=\"no-print\">\n<summary id=\"toc-button-" n "\" class=\"toc-button\">Contents</summary>\n" \
             tocBody "</details>";
         t = t "\n<div class=\"print-only\">" tocBody "</div>"
-        r = r substr(st,1,RSTART-1);
-        r = r t;
-        st = substr(st,RSTART+RLENGTH);
-        p = match(st, /!\[toc[-+]?\]/);
+        r = r substr(st,1, s-1) t;
+        st = substr(st, s + l + e + 2);
+        p = match(st, /<!--[[:space:]]*#toc/);
     }
     return r st;
 }
