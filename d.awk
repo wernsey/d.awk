@@ -236,7 +236,8 @@ END {
         print "<link rel=\"stylesheet\" href=\"" StyleSheet "\">";
     else if(Css)
         print "<style>\n" make_css() "\n</style>";
-    if(ToC && match(Out, /!\[toc[-+]?\]/)) {
+
+    if(ToC && match(Out, /#toc[-+]?/)) {
         print "<script>\n" \
             "function toggle_toc(n) {\n" \
             "    var toc=document.getElementById('table-of-contents-' + n);\n" \
@@ -1349,6 +1350,6 @@ function svg(which, color, size,        path, body) {
 }
 function debug(msg) {
     if(Debug) {
-        print "<!-- " msg " -->";
+        print "<!-- " escape(msg) " -->";
     }
 }
