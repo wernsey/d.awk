@@ -202,6 +202,63 @@
  * like **int foo(int \*x, int \*y)** or this **int main(int argc, char \*argv[])**
  * unless you use backticks: `int main(int argc, char *argv[])`
  *
+ * Code fences with ~ symbols:
+ * 
+ * ~~~
+ * This is also fenced code block
+ * ~~~
+ * 
+ * The name of the language contains a dash:
+ * 
+ * ~~~php-template
+ * <h2><?= htmlspecialchars($heading) ?></h2>
+ * 
+ * <?php if (!empty($users)): ?>
+ *     <ul>
+ *         <?php foreach ($users as $user): ?>
+ *             <li><?= htmlspecialchars($user) ?></li>
+ *         <?php endforeach; ?>
+ *     </ul>
+ * <?php else: ?>
+ *     <p>No users found.</p>
+ * <?php endif; ?>
+ * ~~~
+ * 
+ * Nested code fences using different delimiters:
+ * 
+ * ~~~~
+ * ````
+ * ````
+ * ~~~~
+ * 
+ * Alternatively, use more delimiters on the outer fences:
+ * 
+ * ````
+ * ```
+ * ```
+ * ````
+ * 
+ * The ending code fence shouldn't have anything after it
+ * 
+ * ```
+ * ``` not the end
+ * ```
+ * 
+ * The end fence must be _at least_ as long as the opening fence:
+ * ~~~~~~~~~~~
+ * Code here
+ * ~~~~~~~~~~~~~~~~
+ * (you don't need blank lines before or after the fences either)
+ * 
+ * There can be spaces in the info line, and it can contain multiple 
+ * parameters, but we only care about the first one:
+ * 
+ * ~~~~    ruby  param=value fee fi fo
+ * def getRandomNumber()
+ *   return 4
+ * end
+ * ~~~~~~~
+ * 
  * Regression test: The #es in this sample would've caused problems:
  *
  *     # Compile like so:
@@ -226,6 +283,34 @@
  *           +---------+        |
  *                     |        |
  *                     +--------+
+ *
+ * ### MathJax
+ *
+ * [MathJax][mathjax] is now supported, using the same syntax as [GitHub's markdown][github-mathjax].
+ *
+ * Inline equation with `$` delimiters:  $\sqrt{3x-1}+(1+x)^2$
+ *
+ * Equation all by itself:
+ *
+ * $$\left( \sum_{k=1}^n a_k b_k \right)^2 \leq \left( \sum_{k=1}^n a_k^2 \right) \left( \sum_{k=1}^n b_k^2 \right)$$
+ *
+ * Equation with a character that needs to be escaped:
+ *
+ * $$ A + 5 < B $$
+ *
+ * You should also be able to handle the `\( ... \)` syntax:
+ * \( \left( \sum_{k=1}^n a_k b_k \right)^2 \leq \left( \sum_{k=1}^n a_k^2 \right) \left( \sum_{k=1}^n b_k^2 \right) \)
+ *
+ * You can also use `math` as your language in fenced code blocks (`~~~ math`):
+ * 
+ * ```math
+ * \left( \sum_{k=1}^n a_k b_k \right)^2 \leq \left( \sum_{k=1}^n a_k^2 \right) \left( \sum_{k=1}^n b_k^2 \right)
+ * ```
+ * 
+ * You can use `-vMathjax=0` to disable this functionality.
+ * 
+ * [mathjax]: https://www.mathjax.org/
+ * [github-mathjax]: https://github.blog/changelog/2022-05-19-render-mathematical-expressions-in-markdown/
  *
  * ### Mermaid diagrams
  *
@@ -257,28 +342,6 @@
  *
  * [Mermaid]: https://github.com/mermaid-js/mermaid
  * [mm-themes]: https://docs.mermaidchart.com/mermaid-oss/config/theming.html#diagram-specific-themes
- *
- * ### MathJax
- *
- * [MathJax][mathjax] is now supported, using the same syntax as [GitHub's markdown][github-mathjax].
- *
- * Inline equation with `$` delimiters:  $\sqrt{3x-1}+(1+x)^2$
- *
- * Equation all by itself:
- *
- * $$\left( \sum_{k=1}^n a_k b_k \right)^2 \leq \left( \sum_{k=1}^n a_k^2 \right) \left( \sum_{k=1}^n b_k^2 \right)$$
- *
- * Equation with a character that needs to be escaped:
- *
- * $$ A + 5 < B $$
- *
- * You should also be able to handle the `\( ... \)` syntax:
- * \( \left( \sum_{k=1}^n a_k b_k \right)^2 \leq \left( \sum_{k=1}^n a_k^2 \right) \left( \sum_{k=1}^n b_k^2 \right) \)
- *
- * You can use `-vMathjax=0` to disable this functionality.
- *
- * [mathjax]: https://www.mathjax.org/
- * [github-mathjax]: https://github.blog/changelog/2022-05-19-render-mathematical-expressions-in-markdown/
  *
  *
  *

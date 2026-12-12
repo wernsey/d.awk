@@ -41,7 +41,7 @@ The text within the `/** */` comment blocks are parsed as Markdown, and
 rendered as HTML. Comments may also start with three slashes: `/// Markdown
 here`.
 
-A typical use case to bundle the `d.awk` script with your project's source and
+A typical use case is to bundle the `d.awk` script with your project's source and
 to then add a `docs` target to the Makefile:
 
     docs: api-doc.html
@@ -102,7 +102,7 @@ It also supports a number of extensions, mostly based on GitHub syntax:
 * [Definition Lists](https://www.markdownguide.org/extended-syntax/#definition-lists)
 * Backslash at the end of a line  \
 forces a line break.
-* There is a special `\![toc]` mode that generates a Table of Contents automatically.
+* There is a special `<! --#toc-->` command that generates a Table of Contents automatically.
 
 The file [demo.c](demo.c) in the distribution serves as an example, user guide
 and test at the same time.
@@ -367,7 +367,7 @@ Things I'd like to add/fix in the future:
     - There was also an issue with stray "000" strings ending up in the output that I couldn't explain 
 - The table of contents is in a `<div>` that ends up inside a `<p>`,
     which is incorrect.
-- I've considered adding support for [typograms][] but it seems it is no longer
+- I've considered adding support for [typograms][] but it seems that it is no longer
   being maintained.
 
 
