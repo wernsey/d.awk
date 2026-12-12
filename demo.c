@@ -284,6 +284,28 @@
  *                     |        |
  *                     +--------+
  *
+ * ### Code blocks in lists
+ * 
+ * GitHub-flavoured markdown allows the code block fences to be indented with the list items:
+ * 
+ * 0. Reboot your computer.
+ * 1. Install your dependencies:
+ *    ```
+ *    npm install
+ *    ```
+ * 2. Build the software:
+ *    ```
+ *    mvn package
+ *    ```
+ *   - (Optional) Run tests:
+ *     ```
+ *     mvn test
+ *     ```
+ * 30. Install the program:
+ *     ```
+ *     make install
+ *     ```
+ * 
  * ### MathJax
  *
  * [MathJax][mathjax] is now supported, using the same syntax as [GitHub's markdown][github-mathjax].

@@ -343,7 +343,7 @@ cleaner parser. I only discovered it long after I wrote my own Markdown parser.
 [Markdeep]: https://casual-effects.com/markdeep/
 [texme]: https://github.com/susam/texme
 
-## TODO
+## Known Issues and Missing Features
 
 Things I'd like to add/fix in the future:
 
@@ -369,6 +369,10 @@ Things I'd like to add/fix in the future:
     which is incorrect.
 - I've considered adding support for [typograms][] but it seems that it is no longer
   being maintained.
+- GitHub features ```` ```diff ```` as a language option, which renders lines starting with `+` in green and `-` in red. 
+  I don't think I'm going to support that because I don't see it as useful for code documentation. 
+- GitHub MD also has ```` ```stl ```` and ```` ```geojson/topojson```` as options, but I'm unlikely to ever support them.
+  If you have a library that can render them it should be easy enough to add support if you look at how the Mermaid diagrams are implemented.
 
 
 [typograms]: https://github.com/google/typograms

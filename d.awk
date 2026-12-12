@@ -214,7 +214,7 @@ END {
             Buf = Buf "\n</" Open[ListLevel--] ">";
         Out = Out tag(Mode, Buf "\n");
     } else if(Mode == "pre") {
-        Out = Out end_pre(Buf);
+        Out = Out end_pre(PreBuf);
     } else if(Mode == "table") {
         Out = Out end_table();
     } else if(Mode == "blockquote") {
@@ -228,6 +228,8 @@ END {
         if(Buf)
             Out = Out tag(Mode, Buf);
     }
+
+    if(Debugged) print "-->"
 	
     print "<!DOCTYPE html>\n<html lang=\"" Lang "\"><head>"
     print "<meta http-equiv=\"Content-Type\" content=\"text/html; charset=utf-8\">";
@@ -373,7 +375,7 @@ function filterM(st,     n,i,res) {
     }
     return res;
 }
-function filter(st,       res,tmp, linkdesc, url, delim, edelim, name, def, plang, mmaid, cols, i) {
+function filter(st,       res,tmp, linkdesc, url, delim, edelim, name, def, cols, i) {
     if(Mode == "p") {
         if(match(st, /^[[:space:]]*\[[-._[:alnum:][:space:]]+\]:/)) {
             linkdesc = ""; LastLink = 0;
@@ -417,10 +419,16 @@ function filter(st,       res,tmp, linkdesc, url, delim, edelim, name, def, plan
             Abbrs[toupper(name)] = def;
             return;
         } else if(match(st, /^((    )| *\t)/) || match(st, /^[[:space:]]*(```+|~~~+).*$/)) {
-            Preterm = trim(substr(st, RSTART,RLENGTH));
-            st = substr(st, RSTART+RLENGTH);
+            i = RSTART; l = RLENGTH;
+            match(st, /^[[:space:]]+/);
+            StartDent = RLENGTH;
+            Preterm = trim(substr(st, i, l));
+            if(match(st, /(```+|~~~+)/))
+                st = substr(st, i+l);
+            else
+                st = substr(st, StartDent+1);
             if(Buf) res = tag("p", scrub(Buf));
-            Buf = st;
+            PreBuf = st;
             push("pre");
         } else if(!trim(Prev) && match(st, /^[[:space:]]*[*-][[:space:]]*[*-][[:space:]]*[*-][-*[:space:]]*$/)) {
             if(Buf) res = tag("p", scrub(Buf));
@@ -456,6 +464,7 @@ function filter(st,       res,tmp, linkdesc, url, delim, edelim, name, def, plan
             process_table_row(st);
             push("table");
         } else if(match(st, /^[[:space:]]*([*+-]|[[:digit:]]+\.)[[:space:][]/)) {
+            StartDent = RLENGTH;
             if(Buf) res = tag("p", scrub(Buf));
             Buf="";
             match(st, /^[[:space:]]*/);
@@ -497,16 +506,23 @@ function filter(st,       res,tmp, linkdesc, url, delim, edelim, name, def, plan
             pop();
             res = res filter(st);
         }
-    } else if(Mode == "pre") {
-        i = 0;
-        if(!Preterm && match(st, /^((    )| *\t)/) && (i = RSTART+RLENGTH) || Preterm && !is_fence_end(st))
-            Buf = Buf ((Buf)?"\n":"") substr(st, i); # trim the leading whitespace if it's an indented block 
-        else {
-            gsub(/\t/,"    ",Buf);
-            res = end_pre(Buf);
-            pop();
+    } else if(Mode == "pre" || Mode == "pre-in-list") {
+        if(!Preterm && match(st, /^((    )| *\t)/) || Preterm && !is_fence_end(st)) {
+            st = substr(st, StartDent + 1);
+            PreBuf = PreBuf ((PreBuf)?"\n":"") st
+        } else {
+            gsub(/\t/,"    ",PreBuf);
+            if(Mode == "pre-in-list") {
+                Buf = Buf end_pre(PreBuf);                
+                Mode = Stack[--StackTop]; # pop() without clearing Buf
+            } else {
+                res = end_pre(PreBuf);
+                pop();
+            }
+            PreBuf = "";
             if(Preterm) sub(/^[[:space:]]*(```+|~~~+)/,"",st);
-            res = res filter(st);
+            if(Mode == "pre")
+                res = res filter(st);
         }
     } else if(Mode == "ul" || Mode == "ol") {
         if(ListLevel == 0 || match(st, /^[[:space:]]*$/) && (RLENGTH <= indent[1])) {
@@ -514,8 +530,10 @@ function filter(st,       res,tmp, linkdesc, url, delim, edelim, name, def, plan
                 Buf = Buf "\n</" Open[ListLevel--] ">";
             res = tag(Mode, "\n" Buf "\n");
             pop();
+            StartDent = 0;
         } else {
-            if(match(st, /^[[:space:]]*([*+-]|[[:digit:]]+\.)/)) {
+            if(match(st, /^[[:space:]]*([*+-]|[[:digit:]]+\.)[[:space:]]*/)) {
+                StartDent = RLENGTH;
                 tmp = substr(st, RLENGTH+1);
                 match(st, /^[[:space:]]*/);
                 if(RLENGTH > indent[ListLevel]) {
@@ -530,10 +548,14 @@ function filter(st,       res,tmp, linkdesc, url, delim, edelim, name, def, plan
                 if(match(tmp,/^[[:space:]]*\[[xX[:space:]]\]/)) {
                     st = substr(tmp,RLENGTH+1);
                     tmp = tolower(substr(tmp,RSTART,RLENGTH));
-                    Buf = Buf "<li><input type=\"checkbox\" " (index(tmp,"x")?"checked":"") " disabled>" scrub(st);
+                    Buf = Buf "\n<li><input type=\"checkbox\" " (index(tmp,"x")?"checked":"") " disabled>" scrub(st);
                 } else
-                    Buf = Buf "<li>" scrub(tmp);
-            } else if(match(st, /^[[:space:]]*$/)){
+                    Buf = Buf "\n<li>" scrub(tmp);
+
+            } else if(match(st, /^[[:space:]]*(```+|~~~+).*$/)) {
+                Preterm = trim(substr(st, RSTART,RLENGTH));
+                push("pre-in-list");
+            } else if(match(st, /^[[:space:]]*$/)) {
                 Buf = Buf "<br>\n";
             } else {
                 sub(/^[[:space:]]+/,"",st);
@@ -602,7 +624,6 @@ function strip_comments(st,          s,t,e,a,o) {
     return trim(o st);
 }
 function scrub(st,             mp, ms, me, r, p, tg, a, tok) {
-    #gsub(/<!--.*-->/,"",st);
     st = strip_comments(st);
 
     sub(/  $/,"<br>\n",st);
@@ -1350,6 +1371,10 @@ function svg(which, color, size,        path, body) {
 }
 function debug(msg) {
     if(Debug) {
-        print "<!-- " escape(msg) " -->";
+        if(!Debugged) {
+            print "<!-- Debug:";
+            Debugged = 1;
+        }
+        print msg;
     }
 }
