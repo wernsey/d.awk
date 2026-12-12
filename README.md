@@ -356,7 +356,7 @@ Things I'd like to add/fix in the future:
       i.e. `[:space:]`, which are quite important for `d.awk` (see [here][awk-libs])
 - [x] Speaking of which, I've been using gawk mostly and I should try using the
   other Awks (mawk, nawk etc) to just make sure it's portable.
-  - It worked with [Mawk](https://github.com/ThomasDickey/mawk-snapshots) (specifically mawk-snapshots-t20250131)
+  - It worked with [Mawk](https://github.com/ThomasDickey/mawk-snapshots)
   - The scripts also worked with the [Windows version of Mawk I found here](https://invisible-island.net/mawk/mawk.html)
   - It worked with [One True Awk](https://github.com/onetrueawk/awk) (specifically [tag 20250116](https://github.com/onetrueawk/awk/releases/tag/20250116))
   - It worked with the Windows version of [Nawk from here](https://gnuwin32.sourceforge.net/packages/nawk.htm)
@@ -373,6 +373,14 @@ Things I'd like to add/fix in the future:
   I don't think I'm going to support that because I don't see it as useful for code documentation. 
 - GitHub MD also has ```` ```stl ```` and ```` ```geojson/topojson```` as options, but I'm unlikely to ever support them.
   If you have a library that can render them it should be easy enough to add support if you look at how the Mermaid diagrams are implemented.
+- [ ] FIXME: If you have two tables of contents (like `demo.c` with one at the top and one at the bottom), then 
+      trying to expand sections in the second one only applies to the first one.
+      - It is bacause `toggle_toc_ul()` uses `document.getElementById()`
+      - It might be difficult to fix in such a way that only the clicked item opens or collapses 
+        because the ToC is built with as the headers are being parsed, so we don't know
+        how many there will be to give each one a unique id.
+- [ ] It shouldn't be too difficult to have some of the variables we set at the top of the script
+      be configurable in HTML comments within the  `<!-- Title=My Document Title -->`
 
 
 [typograms]: https://github.com/google/typograms
