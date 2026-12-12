@@ -49,6 +49,10 @@ BEGIN {
     # disable them here, and use <dl> <dt> and <dd> tags instead
     if(DefLists=="") DefLists = 1;
 
+    # Enables the `debug()` function at the bottom of this file
+    # (AWK is limited in debugging options so sometimes you need print debugging)
+    Debug = 1;
+
     Mode = "p";
     ToC = ""; ToCLevel = 1;
     for(i = 0; i < 128; i++)
@@ -56,7 +60,9 @@ BEGIN {
     srand();
 
     # Allowed HTML tags:
-    HTML_tags = "^/?(a|abbr|b|blockquote|br|caption|cite|code|col|colgroup|column|dd|del|details|div|dl|dt|em|figcaption|figure|h[[:digit:]]+|hr|i|img|ins|li|mark|ol|p|pre|q|s|samp|small|span|strong|sub|summary|sup|table|tbody|td|tfoot|th|thead|tr|u|ul|var)$";
+    HTML_tags = "^/?(a|abbr|b|blockquote|br|caption|cite|code|col|colgroup|column|dd|del|details" \
+                "|div|dl|dt|em|figcaption|figure|h[[:digit:]]+|hr|i|img|ins|li|mark|ol|p|pre|q|s" \
+                "|samp|small|span|strong|sub|summary|sup|table|tbody|td|tfoot|th|thead|tr|u|ul|var)$";
 
     # Languages supported by the default highlight.js distribution:
     # (They're the languages in the 'Common' section of this page: https://highlightjs.org/download)
@@ -127,7 +133,8 @@ END {
         print "<link rel=\"stylesheet\" href=\"" StyleSheet "\">";
     else if(Css)
         print "<style>\n" make_css() "\n</style>";
-    if(ToC && match(Out, /!\[toc[-+]?\]/)) {
+
+    if(ToC && match(Out, /#toc[-+]?/)) {
         print "<script>\n" \
             "function toggle_toc(n) {\n" \
             "    var toc=document.getElementById('table-of-contents-' + n);\n" \
@@ -306,7 +313,7 @@ function filter(st,       res,tmp, linkdesc, url, delim, edelim, name, def, plan
             def = substr(st, RSTART+RLENGTH+2);
             Abbrs[toupper(name)] = def;
             return;
-        } else if(match(st, /^((    )| *\t)/) || match(st, /^[[:space:]]*```+[[:alnum:]]*/)) {
+        } else if(match(st, /^((    )| *\t)/) || match(st, /^[[:space:]]*(```+|~~~+).*$/)) {
             Preterm = trim(substr(st, RSTART,RLENGTH));
             st = substr(st, RSTART+RLENGTH);
             if(Buf) res = tag("p", scrub(Buf));
@@ -357,7 +364,7 @@ function filter(st,       res,tmp, linkdesc, url, delim, edelim, name, def, plan
         } else if(DefLists && match(st, /^[[:space:]]*:/)) {
             res = "";
             Buf = Buf st "\n";
-            Dl_state=1;
+            Dl_state = 1;
             Dl_line = "";
             push("dl");
         } else if(match(st, /^[[:space:]]*$/)) {
@@ -388,13 +395,14 @@ function filter(st,       res,tmp, linkdesc, url, delim, edelim, name, def, plan
             res = res filter(st);
         }
     } else if(Mode == "pre") {
-        if(!Preterm && match(st, /^((    )| *\t)/) || Preterm && !match(st, /^[[:space:]]*```+/))
-            Buf = Buf ((Buf)?"\n":"") substr(st, RSTART+RLENGTH);
+        i = 0;
+        if(!Preterm && match(st, /^((    )| *\t)/) && (i = RSTART+RLENGTH) || Preterm && !is_fence_end(st))
+            Buf = Buf ((Buf)?"\n":"") substr(st, i); # trim the leading whitespace if it's an indented block 
         else {
             gsub(/\t/,"    ",Buf);
             res = end_pre(Buf);
             pop();
-            if(Preterm) sub(/^[[:space:]]*```+[[:alnum:]]*/,"",st);
+            if(Preterm) sub(/^[[:space:]]*(```+|~~~+)/,"",st);
             res = res filter(st);
         }
     } else if(Mode == "ul" || Mode == "ol") {
@@ -743,15 +751,27 @@ function end_table(         r,c,t,a,s) {
     }
     return tag("table", s, "class=\"da\"");
 }
-function end_pre(buffer,         res, plang, mmaid) {
+function is_fence_end(st        ,prefix) {
+    match(Preterm, /^[[:space:]]*(```+|~~~+)/);
+    prefix = trim(substr(Preterm, RSTART, RLENGTH));
+    if(!match(st, /^[[:space:]]*(```+|~~~+)[[:space:]]*$/)) return 0;
+    st = trim(st);
+    return substr(st,1,1) == substr(prefix,1,1) && length(st) >= length(prefix);
+}
+function end_pre(buffer,         res, plang, mmaid, mjax, tags) {
     if(length(trim(buffer)) > 0) {
         plang = ""; mmaid=0;
-        if(match(Preterm, /^[[:space:]]*```+/)) {
-            plang = trim(substr(Preterm, RSTART+RLENGTH));
+        if(match(Preterm, /^[[:space:]]*(```+|~~~+)/)) {
+            res = trim(substr(Preterm, RSTART+RLENGTH));
+            split(res, tags);
+            plang = tags[1];
             if(plang) {
                 if(plang == "mermaid") {
                     mmaid = 1;
                     HasMermaid = 1;
+                } else if(plang == "math") {
+                    mjax = 1;
+                    HasMathjax = 1;
                 } else if(Highlight) {
                     HasHighlight = 1;
                     if(plang == "auto")
@@ -768,7 +788,9 @@ function end_pre(buffer,         res, plang, mmaid) {
                 }
             }
         }
-        if(mmaid && Mermaid)
+        if(mjax && Mathjax) {
+            res = "$$" buffer "$$\n";
+        } else if(mmaid && Mermaid)
             res = tag("div", buffer, "class=\"mermaid\"");
         else {
             if(!plang) plang = "class=\"nohighlight\"";
@@ -1222,4 +1244,9 @@ function svg(which, color, size,        path, body) {
     if(!size) size = "16";
 
     return "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" width=\"" size "\" height=\"" size "\" fill=\"" color "\">" body "</svg>"
+}
+function debug(msg) {
+    if(Debug) {
+        print "<!-- " escape(msg) " -->";
+    }
 }
