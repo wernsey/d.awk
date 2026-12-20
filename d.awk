@@ -240,21 +240,15 @@ END {
         print "<style>\n" make_css() "\n</style>";
 
     if(ToC && match(Out, /#toc[-+]?/)) {
-        print "<script>\n" \
-            "function toggle_toc(n) {\n" \
-            "    var toc=document.getElementById('table-of-contents-' + n);\n" \
-            "    var btn=document.getElementById('btn-text-' + n);\n" \
-            "    toc.style.display=(toc.style.display=='none')?'block':'none';\n" \
-            "    btn.innerHTML=(toc.style.display=='none')?'&#x25BA;':'&#x25BC;';\n" \
-            "}\n" \
-            "function toggle_toc_ul(n) {   \n" \
-            "    var toc=document.getElementById('toc-ul-' + n);   \n" \
-            "    var btn=document.getElementById('toc-btn-' + n);   \n" \
-            "    if(toc) {\n" \
-            "        toc.style.display=(toc.style.display=='none')?'block':'none';   \n" \
-            "        btn.innerHTML=(toc.style.display=='none')?'&#x25BA;':'&#x25BC;';\n" \
-            "    }\n" \
-            "}\n" \
+        print "<script>\n"                                         \
+            "function toggle_toc_ul(e, n) {"                       \
+            "    let c = e.parentElement.querySelector('ul.toc');" \
+            "    if(c) {"                                          \
+            "        let d = c.style.display=='none';"             \
+            "        c.style.display=(d)?'block':'none';"          \
+            "        e.innerHTML=(d)?'&#x25BC;':'&#x25BA;';"       \
+            "    }"                                                \
+            "}"                                                    \
             "</script>";
     }
     print "</head><body>";
@@ -735,7 +729,7 @@ function scrub(st,             mp, ms, me, r, p, tg, a, tok) {
                 continue;
             }
             ms = substr(st,1,p-1);
-            r = r itag("code", escape(ms));
+            r = r itag("code", escape(ms), "class=\"inline\""); #$$$
             st = substr(st,p+length(mp));
         } else if(Mathjax && match(mp, /\$+/)) {
             tok = substr(mp, RSTART, RLENGTH);
@@ -834,11 +828,11 @@ function heading(level, st,       res, href, u, text) {
     for(;ToCLevel < level; ToCLevel++) {
         ToC_ID++;
         if(ToCLevel < HideToCLevel) {
-            ToC = ToC "<a class=\"toc-button no-print\" id=\"toc-btn-" ToC_ID "\" onclick=\"toggle_toc_ul('" ToC_ID "')\">&#x25BC;</a>";
-            ToC = ToC "<ul class=\"toc toc-" ToCLevel "\" id=\"toc-ul-" ToC_ID "\">";
+            ToC = ToC "<a class=\"toc-button no-print\" onclick=\"toggle_toc_ul(this,'" ToC_ID "')\">&#x25BC;</a>";
+            ToC = ToC "<ul class=\"toc toc-" ToCLevel "\">";
         } else {
-            ToC = ToC "<a class=\"toc toc-button no-print\" id=\"toc-btn-" ToC_ID "\" onclick=\"toggle_toc_ul('" ToC_ID "')\">&#x25BA;</a>";
-            ToC = ToC "<ul style=\"display:none;\" class=\"toc toc-" ToCLevel "\" id=\"toc-ul-" ToC_ID "\">";
+            ToC = ToC "<a class=\"toc toc-button no-print\" onclick=\"toggle_toc_ul(this,'" ToC_ID "')\">&#x25BA;</a>";
+            ToC = ToC "<ul style=\"display:none;\" class=\"toc toc-" ToCLevel "\">";
         }
     }
     for(;ToCLevel > level; ToCLevel--)
@@ -1005,7 +999,7 @@ function make_toc(st,              r,p,t,n,s,l,e,tocBody) {
 }
 function fix_links(st,          lt,ld,lr,url,img,res,rx,pos,pre) {
     do {
-        pre = match(st, /<(pre|code)>/); # Don't substitute in <pre> or <code> blocks
+        pre = match(st, /<(pre|code( class="inline")?)>/); # Don't substitute in <pre> or <code> blocks
         pos = match(st, /\[[^\]]+\]/);
         if(!pos)break;
         if(pre && pre < pos) {
@@ -1123,8 +1117,10 @@ function tag(t, body, attr) {
     else
         return "<" t attr ">" body "</" t ">\n";
 }
-function itag(t, body) {
-    return "<" t ">" body "</" t ">";
+function itag(t, body, attr) {
+    if(attr)
+        attr = " " trim(attr);
+    return "<" t attr ">" body "</" t ">";
 }
 function language_supported(lang) {
     for(l in LangsCommon) {
@@ -1181,6 +1177,7 @@ function make_css(             css,ss,hr,bg1,bg2,bg3,bg4,ff,fs,i,lt,dt,pt) {
     css["a.footnote-back"] = "text-decoration:initial;font-size:x-small;font-style:italic;";
     css["strong,b"] = "color:var(--color)";
     css["code"] = "color:var(--alt-color);font-weight:bold;";
+    css["code.inline"] = "display:inline-block;max-width:100%;overflow-wrap:break-word;vertical-align:bottom;";
     css["blockquote"] = "margin: 0.25em 0.5em;color:var(--alt-color);border-left:0.2em solid var(--alt-color);padding:0.25em 0.5em;overflow-x:auto;";
     css["pre:has(code.nohighlight)"] = "color:var(--alt-color);background:var(--alt-background);line-height:1.3em;margin:0.25em 0.5em;padding:1em;overflow-x:auto;";
     css["table.dawk-ex"] = "border-collapse:collapse;margin:0.5em;";

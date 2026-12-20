@@ -160,14 +160,14 @@
  *
  * Code indented with tabs:
  *
- *	//Some code, indented with a single tab:
+ *	// Some code, indented with a single tab:
  *	int main(int argc, char *argv[]) {
  *		return 0;
  *	}
  *
  * Code indented with spaces:
  *
- *    //Some code, indented with spaces
+ *    // Some code, indented with spaces
  *    
  *    int main(int argc, char *argv[]) {
  *        return 0;
@@ -178,7 +178,7 @@
  *
  * GitHub-style fenced code blocks:
  * ```
- * //Some code, wrapped in ```
+ * // Some code, wrapped in ```
  *
  * int main(int argc, char *argv[]) {
  *     return 0;
