@@ -241,7 +241,7 @@ END {
 
     if(ToC && match(Out, /#toc[-+]?/)) {
         print "<script>\n"                                         \
-            "function toggle_toc_ul(e, n) {"                       \
+            "function toggle_toc(e) {"                          \
             "    let c = e.parentElement.querySelector('ul.toc');" \
             "    if(c) {"                                          \
             "        let d = c.style.display=='none';"             \
@@ -828,10 +828,10 @@ function heading(level, st,       res, href, u, text) {
     for(;ToCLevel < level; ToCLevel++) {
         ToC_ID++;
         if(ToCLevel < HideToCLevel) {
-            ToC = ToC "<a class=\"toc-button no-print\" onclick=\"toggle_toc_ul(this,'" ToC_ID "')\">&#x25BC;</a>";
+            ToC = ToC "<a class=\"toc-button no-print\" onclick=\"toggle_toc(this)\">&#x25BC;</a>";
             ToC = ToC "<ul class=\"toc toc-" ToCLevel "\">";
         } else {
-            ToC = ToC "<a class=\"toc toc-button no-print\" onclick=\"toggle_toc_ul(this,'" ToC_ID "')\">&#x25BA;</a>";
+            ToC = ToC "<a class=\"toc toc-button no-print\" onclick=\"toggle_toc(this)\">&#x25BA;</a>";
             ToC = ToC "<ul style=\"display:none;\" class=\"toc toc-" ToCLevel "\">";
         }
     }
@@ -1011,7 +1011,6 @@ function fix_links(st,          lt,ld,lr,url,img,res,rx,pos,pre) {
         img=substr(st,RSTART-1,1)=="!";
         if(substr(st, RSTART-(img?2:1),1)=="\\") {
             res = res substr(st,1,RSTART-(img?3:2));
-            if(img && substr(st,RSTART,RLENGTH)=="[toc]")res=res "\\";
             res = res substr(st,RSTART-(img?1:0),RLENGTH+(img?1:0));
             st = substr(st, RSTART + RLENGTH);
             continue;
@@ -1112,7 +1111,7 @@ function tag(t, body, attr) {
     if(attr)
         attr = " " trim(attr);
     # https://www.w3.org/TR/html5/grouping-content.html#the-p-element
-    if(t == "p" && (match(body, /<\/?(div|table|blockquote|dl|ol|ul|h[[:digit:]]|hr|pre)[>[:space:]]/))|| (match(body,/!\[toc\]/) && substr(body, RSTART-1,1) != "\\"))
+    if(t == "p" && (match(body, /<\/?(div|table|blockquote|dl|ol|ul|h[[:digit:]]|hr|pre)[>[:space:]]/)))
         return "<" t attr ">" body "\n";
     else
         return "<" t attr ">" body "</" t ">\n";

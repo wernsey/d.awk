@@ -361,6 +361,7 @@ Things I'd like to add/fix in the future:
       i.e. `[:space:]`, which are quite important for `d.awk` (see [here][awk-libs])
 - [x] Speaking of which, I've been using gawk mostly and I should try using the
   other Awks (mawk, nawk etc) to just make sure it's portable.
+  - It worked with the Mawk that came with my Linux Mint distro (v1.3.4, see above)
   - It worked with [Mawk](https://github.com/ThomasDickey/mawk-snapshots)
   - The scripts also worked with the [Windows version of Mawk I found here](https://invisible-island.net/mawk/mawk.html)
   - It worked with [One True Awk](https://github.com/onetrueawk/awk) (specifically [tag 20250116](https://github.com/onetrueawk/awk/releases/tag/20250116))
@@ -386,7 +387,7 @@ Things I'd like to add/fix in the future:
     how many there will be to give each one a unique id.
 - [x] It shouldn't be too difficult to have some of the variables we set at the top of the script
       be configurable in HTML comments within the  `<!-- Title=My Document Title -->`
-- [ ] There's a `match(body,/!\[toc\]/)` regex in the `tag()` function, which is no longer the correct
+- [x] There's a `match(body,/!\[toc\]/)` regex in the `tag()` function, which is no longer the correct
   regex to test for the table of contents with.
 
 [typograms]: https://github.com/google/typograms
