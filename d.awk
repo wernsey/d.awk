@@ -241,7 +241,7 @@ END {
 
     if(ToC && match(Out, /#toc[-+]?/)) {
         print "<script>\n"                                         \
-            "function toggle_toc(e) {"                          \
+            "function toggle_toc(e) {"                             \
             "    let c = e.parentElement.querySelector('ul.toc');" \
             "    if(c) {"                                          \
             "        let d = c.style.display=='none';"             \
@@ -729,7 +729,7 @@ function scrub(st,             mp, ms, me, r, p, tg, a, tok) {
                 continue;
             }
             ms = substr(st,1,p-1);
-            r = r itag("code", escape(ms), "class=\"inline\""); #$$$
+            r = r itag("code", escape(ms), "class=\"inline\"");
             st = substr(st,p+length(mp));
         } else if(Mathjax && match(mp, /\$+/)) {
             tok = substr(mp, RSTART, RLENGTH);

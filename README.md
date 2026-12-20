@@ -379,16 +379,6 @@ Things I'd like to add/fix in the future:
   I don't think I'm going to support that because I don't see it as useful for code documentation. 
 - GitHub MD also has ```` ```stl ```` and ```` ```geojson/topojson```` as options, but I'm unlikely to ever support them.
   If you have a library that can render them it should be easy enough to add support if you look at how the Mermaid diagrams are implemented.
-- [x] FIXME: If you have two tables of contents (like `demo.c` with one at the top and one at the bottom), then 
-      trying to expand sections in the second one only applies to the first one.
-  - It is bacause `toggle_toc_ul()` uses `document.getElementById()`
-  - It might be difficult to fix in such a way that only the clicked item opens or collapses 
-    because the ToC is built with as the headers are being parsed, so we don't know
-    how many there will be to give each one a unique id.
-- [x] It shouldn't be too difficult to have some of the variables we set at the top of the script
-      be configurable in HTML comments within the  `<!-- Title=My Document Title -->`
-- [x] There's a `match(body,/!\[toc\]/)` regex in the `tag()` function, which is no longer the correct
-  regex to test for the table of contents with.
 
 [typograms]: https://github.com/google/typograms
 [mawk-134]: https://github.com/ThomasDickey/mawk-snapshots
