@@ -620,10 +620,8 @@ function strip_comments(st,          s,t,e,a,o,k,v) {
         if(match(a, /^#toc/))
             o = o "<!--" a "-->"
         else if(match(a, /^[[:space:]]*[[:alnum:]]+[[:space:]]*=/)) {
-            debug("gotcha: " a);
             k = tolower(trim(substr(a, RSTART,RLENGTH-1)));
             v = trim(substr(a, RSTART+RLENGTH));
-            debug(" ==> '" k "' : '" v "'");
             if(k == "title") Title = v;
             else if(k == "stylesheet") StyleSheet = v;
             else if(k == "css") Css = +v;

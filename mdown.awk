@@ -489,7 +489,7 @@ function filter(st,       res,tmp, linkdesc, url, delim, edelim, name, def, cols
     Prev = st;
     return res;
 }
-function strip_comments(st,          s,t,e,a,o) {
+function strip_comments(st,          s,t,e,a,o,k,v) {
     while(match(st, /<!--/)) {
         s = RSTART;
         o = o substr(st, 1, s-1);
@@ -498,7 +498,25 @@ function strip_comments(st,          s,t,e,a,o) {
         if(!e) break;
         a = trim(substr(st, s+4, e - 5));
         if(match(a, /^#toc/))
-            o = o "<!--" a "-->" 
+            o = o "<!--" a "-->"
+        else if(match(a, /^[[:space:]]*[[:alnum:]]+[[:space:]]*=/)) {
+            k = tolower(trim(substr(a, RSTART,RLENGTH-1)));
+            v = trim(substr(a, RSTART+RLENGTH));
+            if(k == "title") Title = v;
+            else if(k == "stylesheet") StyleSheet = v;
+            else if(k == "css") Css = +v;
+            else if(k == "toplinks") TopLinks = +v;
+            else if(k == "maxwidth") MaxWidth = v;
+            else if(k == "highlight") Highlight = +v;
+            else if(k == "mermaid") Mermaid = +v;
+            else if(k == "mathjax") Mathjax = +v;
+            else if(k == "hidetoclevel") HideToCLevel = +v;
+            else if(k == "lang") Lang = v;
+            else if(k == "tables") Tables = +v;
+            else if(k == "classicunderscore") ClassicUnderscore = +v;
+            else if(k == "numberheadings") NumberHeadings = +v;
+            else if(k == "numberh1s") NumberH1s = +v;
+        }
         st = substr(st, e + s + 2);
     }
     return trim(o st);

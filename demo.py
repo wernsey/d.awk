@@ -3,6 +3,7 @@
 # =====================
 #
 # <!-- #toc -->
+# <!-- title = hashd.awk Demonstration -->
 #
 # This file demonstrates how to comment your code with
 # the `d.awk` script. It also serves as a functional test.
