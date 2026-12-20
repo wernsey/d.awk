@@ -172,25 +172,30 @@ file:
 The file `demo.c` in the distribution provides a demonstration of all the
 features and the supported syntax.
 
-Configuration options can be set in the `BEGIN` block of the script, or passed
-to the script through Awk's `-v` command-line option:
-- `-v Title="My Document Title"` to set the `<title/>` of the HTML
-- `-v Clean=1` to treat the input file as a normal Markdown file. Use this option
+Configuration options can be set by specifying a `parameter = value` in an HTML comment in your document, for example `<!--Title= My Document Title -->`
+, or passed to the script through Awk's `-v` command-line option, as in `-v Title="My Document Title"`.
+
+These options are available:
+
+- `Title="My Document Title"` to set the `<title/>` of the HTML
+- `Clean=1`&ddagger; to treat the input file as a normal Markdown file. Use this option
   to create HTML documents from your project's README.md and related files.
-- `-v StyleSheet=style.css` to use a separate file as style sheet.
-- `-v TopLinks=1` to have links to the top of the document next to headers.
-- `-v Highlight=0` disable syntax highlighting.  \
+- `StyleSheet=style.css` to use a separate file as style sheet.
+- `TopLinks=1` to have links to the top of the document next to headers.
+- `Highlight=0` disable syntax highlighting.  \
   By default a ```` ```lang ```` -style block will cause the library to pull in
   the [highlight.js][] library to syntax highlight the block in the language `lang`.  \
   This switch disables that functionality.
-- `-vMermaid=0` disable [Mermaid][] diagrams.
-- `-vMathjax=0` disable [MathJax][] mathematical expression rendering.
-- `-v HideToCLevel=n` specifies the level of the Table of Contents that should
+- `Mermaid=0` disable [Mermaid][] diagrams.
+- `Mathjax=0` disable [MathJax][] mathematical expression rendering.
+- `HideToCLevel=n` specifies the level of the Table of Contents that should
   be collapsed by default. For example, a value of 3 means that headers above
   level 3 will be collapsed in the Table of Contents initially.
-- `-v classic_underscore=1` words_with_underscores behave like old markdown
+- `ClassicUnderscore=1` words_with_underscores behave like old markdown
   where the underscores in the word counts as emphasis. The default behaviour
   is to have `words_like_this` not contain any emphasis.
+
+&ddagger;`Clean` cannot be set through a `key=value` setting in an HTML comment.
 
 The stylesheet for the output HTML can also be modified at the bottom of the
 script.
@@ -375,11 +380,11 @@ Things I'd like to add/fix in the future:
   If you have a library that can render them it should be easy enough to add support if you look at how the Mermaid diagrams are implemented.
 - [ ] FIXME: If you have two tables of contents (like `demo.c` with one at the top and one at the bottom), then 
       trying to expand sections in the second one only applies to the first one.
-      - It is bacause `toggle_toc_ul()` uses `document.getElementById()`
-      - It might be difficult to fix in such a way that only the clicked item opens or collapses 
-        because the ToC is built with as the headers are being parsed, so we don't know
-        how many there will be to give each one a unique id.
-- [ ] It shouldn't be too difficult to have some of the variables we set at the top of the script
+  - It is bacause `toggle_toc_ul()` uses `document.getElementById()`
+  - It might be difficult to fix in such a way that only the clicked item opens or collapses 
+    because the ToC is built with as the headers are being parsed, so we don't know
+    how many there will be to give each one a unique id.
+- [x] It shouldn't be too difficult to have some of the variables we set at the top of the script
       be configurable in HTML comments within the  `<!-- Title=My Document Title -->`
 
 

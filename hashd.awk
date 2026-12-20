@@ -40,7 +40,7 @@ BEGIN {
     if(Lang == "") Lang = "en";
     if(Tables == "") Tables = 1;
     #TopLinks = 1;
-    #classic_underscore = 1;
+    #ClassicUnderscore = 1;
     if(MaxWidth=="") MaxWidth="1080px";
     if(NumberHeadings=="") NumberHeadings = 1;
     if(NumberH1s=="") NumberH1s = 0;
@@ -533,7 +533,7 @@ function scrub(st,             mp, ms, me, r, p, tg, a, tok) {
         me = substr(st, RSTART+RLENGTH, 1);
         p = RSTART+RLENGTH;
 
-        if(!classic_underscore && match(mp,/_+/)) {
+        if(!ClassicUnderscore && match(mp,/_+/)) {
             if(match(ms,/[[:alnum:]]/) && match(me,/[[:alnum:]]/)) {
                 tg = substr(st, 1, index(st, mp));
                 r = r tg;

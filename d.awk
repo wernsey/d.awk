@@ -34,7 +34,7 @@
 # - `-vHideToCLevel=n` specifies the level of the ToC that should be collapsed by default.
 # - `-vLang=n` specifies the value of the `lang` attribute of the <html> tag; Default = "en"
 # - `-vTables=0` disables support for [GitHub-style tables][github-tables]
-# - `-vclassic_underscore=1` words_with_underscores behave like old markdown where the
+# - `-vClassicUnderscore=1` words_with_underscores behave like old markdown where the
 #        underscores in the word counts as emphasis. The default behaviour is to have
 #        `words_like_this` not contain any emphasis.
 # - `-vNumberHeadings=1` to enable or disable section numbers in front of headings; Default = 1
@@ -121,7 +121,7 @@ BEGIN {
     if(Lang == "") Lang = "en";
     if(Tables == "") Tables = 1;
     #TopLinks = 1;
-    #classic_underscore = 1;
+    #ClassicUnderscore = 1;
     if(MaxWidth=="") MaxWidth="1080px";
     if(NumberHeadings=="") NumberHeadings = 1;
     if(NumberH1s=="") NumberH1s = 0;
@@ -609,7 +609,7 @@ function filter(st,       res,tmp, linkdesc, url, delim, edelim, name, def, cols
     Prev = st;
     return res;
 }
-function strip_comments(st,          s,t,e,a,o) {
+function strip_comments(st,          s,t,e,a,o,k,v) {
     while(match(st, /<!--/)) {
         s = RSTART;
         o = o substr(st, 1, s-1);
@@ -618,7 +618,27 @@ function strip_comments(st,          s,t,e,a,o) {
         if(!e) break;
         a = trim(substr(st, s+4, e - 5));
         if(match(a, /^#toc/))
-            o = o "<!--" a "-->" 
+            o = o "<!--" a "-->"
+        else if(match(a, /^[[:space:]]*[[:alnum:]]+[[:space:]]*=/)) {
+            debug("gotcha: " a);
+            k = tolower(trim(substr(a, RSTART,RLENGTH-1)));
+            v = trim(substr(a, RSTART+RLENGTH));
+            debug(" ==> '" k "' : '" v "'");
+            if(k == "title") Title = v;
+            else if(k == "stylesheet") StyleSheet = v;
+            else if(k == "css") Css = +v;
+            else if(k == "toplinks") TopLinks = +v;
+            else if(k == "maxwidth") MaxWidth = v;
+            else if(k == "highlight") Highlight = +v;
+            else if(k == "mermaid") Mermaid = +v;
+            else if(k == "mathjax") Mathjax = +v;
+            else if(k == "hidetoclevel") HideToCLevel = +v;
+            else if(k == "lang") Lang = v;
+            else if(k == "tables") Tables = +v;
+            else if(k == "classicunderscore") ClassicUnderscore = +v;
+            else if(k == "numberheadings") NumberHeadings = +v;
+            else if(k == "numberh1s") NumberH1s = +v;
+        }
         st = substr(st, e + s + 2);
     }
     return trim(o st);
@@ -636,7 +656,7 @@ function scrub(st,             mp, ms, me, r, p, tg, a, tok) {
         me = substr(st, RSTART+RLENGTH, 1);
         p = RSTART+RLENGTH;
 
-        if(!classic_underscore && match(mp,/_+/)) {
+        if(!ClassicUnderscore && match(mp,/_+/)) {
             if(match(ms,/[[:alnum:]]/) && match(me,/[[:alnum:]]/)) {
                 tg = substr(st, 1, index(st, mp));
                 r = r tg;

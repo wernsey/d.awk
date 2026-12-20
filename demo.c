@@ -2,6 +2,10 @@
  * `d.awk` Demonstration
  * =====================
  *
+ * <!-- HTML comments are ignored, but you kan use a pattern
+ * "key = value" in them to set some of the config variables -->
+ * <!-- Title = d.awk Demonstration -->
+ *
  * <!-- #toc -->
  *
  * This file demonstrates how to comment your code with
@@ -414,7 +418,7 @@
  *
  * * \_Emphasized\_ produces _Emphasized_
  *   * A word *containing_nested_underscores* can be treated in one of two ways depending on
- *     whether the variable `classic_underscore` is in the script.
+ *     whether the variable `ClassicUnderscore` is in the script.
  *   * A word containing*nested*asterisks will be treated as emphasis.
  * * \*Emphasized\* produces *Emphasized*
  * * \__Strongly Emphasized\__ produces __Strongly Emphasized__
